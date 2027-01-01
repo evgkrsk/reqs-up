@@ -103,7 +103,103 @@ describe "main.cr CLI" do
     it "завершается с ошибкой при использовании обоих флагов" do
       output = `crystal run src/main.cr -- -m -p --file spec/fixtures/requirements.yml 2>&1`
       $?.success?.should be_false
+      $?.exit_code.should eq(1)
       output.should contain("mutually exclusive")
+    end
+
+    it "завершается с ошибкой при использовании обоих флагов в обратном порядке" do
+      output = `crystal run src/main.cr -- --dry-run --file spec/fixtures/requirements_empty.yml -p -m 2>&1`
+      $?.success?.should be_false
+      $?.exit_code.should eq(1)
+      output.should contain("mutually exclusive")
+    end
+
+    it "завершается с ошибкой при конфликте после повторного флага" do
+      output = `crystal run src/main.cr -- --dry-run --file spec/fixtures/requirements_empty.yml -m -p -m 2>&1`
+      $?.success?.should be_false
+      $?.exit_code.should eq(1)
+      output.should contain("mutually exclusive")
+    end
+
+    it "завершается с ошибкой при конфликте с повторным флагом в конце" do
+      output = `crystal run src/main.cr -- --dry-run --file spec/fixtures/requirements_empty.yml -m -m -p 2>&1`
+      $?.success?.should be_false
+      $?.exit_code.should eq(1)
+      output.should contain("mutually exclusive")
+    end
+
+    it "сообщает о конфликте до обработки --help" do
+      output = `crystal run src/main.cr -- -m -p --help 2>&1`
+      $?.success?.should be_false
+      $?.exit_code.should eq(1)
+      output.should contain("mutually exclusive")
+      output.should_not contain("Usage:")
+    end
+  end
+
+  describe "повторный флаг --minor" do
+    it "принимает -m -m" do
+      output = `crystal run src/main.cr -- --dry-run --file spec/fixtures/requirements_empty.yml -m -m 2>&1`
+      $?.success?.should be_true
+      $?.exit_code.should eq(0)
+      output.should contain("--- []")
+      output.should_not contain("mutually exclusive")
+    end
+
+    it "принимает --minor --minor" do
+      output = `crystal run src/main.cr -- --dry-run --file spec/fixtures/requirements_empty.yml --minor --minor 2>&1`
+      $?.success?.should be_true
+      $?.exit_code.should eq(0)
+      output.should contain("--- []")
+      output.should_not contain("mutually exclusive")
+    end
+
+    it "принимает -m --minor" do
+      output = `crystal run src/main.cr -- --dry-run --file spec/fixtures/requirements_empty.yml -m --minor 2>&1`
+      $?.success?.should be_true
+      $?.exit_code.should eq(0)
+      output.should contain("--- []")
+      output.should_not contain("mutually exclusive")
+    end
+
+    it "не мешает обработке --help" do
+      output = `crystal run src/main.cr -- -m -m --help 2>&1`
+      $?.success?.should be_true
+      $?.exit_code.should eq(0)
+      output.should contain("Usage:")
+    end
+  end
+
+  describe "повторный флаг --patch" do
+    it "принимает -p -p" do
+      output = `crystal run src/main.cr -- --dry-run --file spec/fixtures/requirements_empty.yml -p -p 2>&1`
+      $?.success?.should be_true
+      $?.exit_code.should eq(0)
+      output.should contain("--- []")
+      output.should_not contain("mutually exclusive")
+    end
+
+    it "принимает --patch --patch" do
+      output = `crystal run src/main.cr -- --dry-run --file spec/fixtures/requirements_empty.yml --patch --patch 2>&1`
+      $?.success?.should be_true
+      $?.exit_code.should eq(0)
+      output.should contain("--- []")
+      output.should_not contain("mutually exclusive")
+    end
+
+    it "принимает -p --patch" do
+      output = `crystal run src/main.cr -- --dry-run --file spec/fixtures/requirements_empty.yml -p --patch 2>&1`
+      $?.success?.should be_true
+      $?.exit_code.should eq(0)
+      output.should contain("--- []")
+      output.should_not contain("mutually exclusive")
+    end
+
+    it "не мешает обработке --version" do
+      output = `crystal run src/main.cr -- -p -p -v 2>&1`
+      $?.success?.should be_true
+      $?.exit_code.should eq(0)
+      output.should contain("0.2.0")
     end
   end
 end

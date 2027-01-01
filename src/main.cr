@@ -19,14 +19,14 @@ OptionParser.parse do |parser|
   parser.on("-n", "--dry-run", "Output result YAML to stdout") { dryrun = true }
   parser.on("-f FILE", "--file=FILE", "Specifies the FILE instead of ./#{default_source_file}") { |file| default_source_file = file }
   parser.on("-m", "--minor", "Update only within minor version (same major)") do
-    if version_mode != ReqsUp::Versions::Latest
+    if version_mode == ReqsUp::Versions::Patch
       Log.error { "--minor and --patch are mutually exclusive" }
       exit 1
     end
     version_mode = ReqsUp::Versions::Minor
   end
   parser.on("-p", "--patch", "Update only within patch version (same major and minor)") do
-    if version_mode != ReqsUp::Versions::Latest
+    if version_mode == ReqsUp::Versions::Minor
       Log.error { "--minor and --patch are mutually exclusive" }
       exit 1
     end

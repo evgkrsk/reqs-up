@@ -4,8 +4,6 @@
 
 `reqs-up` is a single-command CLI (`src/main.cr`) that parses command-line options with Crystal's `OptionParser`, opens an Ansible requirements file, updates each requirement, and either prints the result to stdout (`--dry-run`) or rewrites the file in place. This capability covers option parsing, help/version output, exit codes, dry-run versus in-place behavior, and diagnostic logging to stderr.
 
-Known deviation (not a requirement yet): in the current implementation passing the same version-mode flag twice (`-m -m` or `-p -p`) is treated the same way as passing both flags and exits 1 with the mutual-exclusion error. Accepting a repeated same-mode flag is the intended future behavior, to be addressed by a later change; the spec below records only the observed behavior.
-
 ## Requirements
 
 ### Requirement: Supported command-line options

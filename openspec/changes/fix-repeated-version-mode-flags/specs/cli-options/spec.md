@@ -33,6 +33,10 @@ The CLI SHALL exit 1 on an unknown option, exit 2 on an option missing its argum
 - **WHEN** the user passes conflicting version-mode flags before `--help`, as in `-m -p --help`
 - **THEN** the CLI logs `--minor and --patch are mutually exclusive` to stderr and exits with code 1 instead of printing help
 
+#### Scenario: Conflicting flags exit before version is processed
+- **WHEN** the user passes conflicting version-mode flags before `--version`, as in `-m -p -v`
+- **THEN** the CLI logs `--minor and --patch are mutually exclusive` to stderr and exits with code 1 instead of printing the version
+
 #### Scenario: Repeated same version-mode flag does not block help or version
 - **WHEN** the user passes `-m -m --help` or `-p -p -v`
-- **THEN** the CLI prints help and exits 0 for `--help`, and prints `0.2.0` and exits 0 for `--version`
+- **THEN** the CLI prints help and exits 0 for `--help`, and prints the current version from `shard.yml` and exits 0 for `--version`

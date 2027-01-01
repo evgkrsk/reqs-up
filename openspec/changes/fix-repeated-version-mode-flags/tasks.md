@@ -6,7 +6,7 @@
 - [x] 1.2 In `spec/main_spec.cr`, add offline examples that run `crystal run src/main.cr -- ... 2>&1` against `spec/fixtures/requirements_empty.yml` (with `--dry-run`):
   - repeated same flag accepted, exit 0 with no `mutually exclusive` log: `-m -m`, `--minor --minor`, `-m --minor`, `-p -p`, `--patch --patch`, `-p --patch`;
   - conflict after a repeated flag, exit 1 with `mutually exclusive`: `-m -p -m`, `-m -m -p`;
-  - conflict ordering, without a source file: `-m -p --help` exits 1 with `mutually exclusive`, `-m -m --help` exits 0 with `Usage:`, `-p -p -v` exits 0 with `0.2.0`.
+  - conflict ordering, without a source file: `-m -p --help` and `-m -p -v` exit 1 with `mutually exclusive`, `-m -m --help` exits 0 with `Usage:`, `-p -p -v` exits 0 with the current version from `shard.yml`.
   Verify: `crystal spec spec/main_spec.cr:<new example lines>` passes offline.
 - [x] 1.3 In `spec/main_spec.cr`, the existing mutual-exclusion example (lines 102-108) asserts `$?.exit_code.should eq(1)` in addition to `mutually exclusive`, keeping `-m -p --file spec/fixtures/requirements.yml` as its input. Verify: `crystal spec spec/main_spec.cr:<line>` passes offline (`-m -p` exits in the option handler before the source file is opened, `src/main.cr:17-58`).
 - [x] 1.4 Add a `-p -m` case to the conflict examples in `spec/main_spec.cr` expecting exit 1 and `mutually exclusive` against `spec/fixtures/requirements_empty.yml`. Verify: `crystal spec spec/main_spec.cr:<new example line>` passes offline.
@@ -32,4 +32,5 @@
 | Repeated same version-mode flag is accepted | test | New `-m -m`, `--minor --minor`, `-m --minor`, `-p -p`, `--patch --patch`, `-p --patch` examples pass: exit 0, stderr has no `mutually exclusive`, stdout is `--- []\n...\n` |
 | Conflict after a repeated flag exits 1 | test | New `-m -p -m` and `-m -m -p` examples pass: exit 1 and `mutually exclusive` in output |
 | Conflicting flags exit before help is processed | test | New `-m -p --help` example passes: exit 1 and `mutually exclusive` in output |
-| Repeated same version-mode flag does not block help or version | test | New `-m -m --help` (exit 0, `Usage:`) and `-p -p -v` (exit 0, `0.2.0`) examples pass |
+| Conflicting flags exit before version is processed | test | New `-m -p -v` example passes: exit 1, `mutually exclusive` in output, no version printed |
+| Repeated same version-mode flag does not block help or version | test | New `-m -m --help` (exit 0, `Usage:`) and `-p -p -v` (exit 0, current version from `shard.yml`) examples pass |

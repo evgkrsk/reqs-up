@@ -19,7 +19,7 @@ The CLI SHALL accept `-n`/`--dry-run`, `-f FILE`/`--file=FILE`, `-m`/`--minor`, 
 
 #### Scenario: Version prints the shard version and exits 0
 - **WHEN** the user passes `-v` or `--version`
-- **THEN** the CLI prints the compile-time `VERSION` string (from `shards version`, currently `0.2.0` per `shard.yml:2`) to stdout and exits with code 0
+- **THEN** the CLI prints the compile-time `VERSION` string (from `shards version`, the current version in `shard.yml`) to stdout and exits with code 0
 
 ### Requirement: Option error exit codes
 The CLI SHALL exit 1 on an unknown option, exit 2 on an option missing its argument, and exit 1 on mutually exclusive version-mode flags, logging the message to stderr (`src/main.cr:43-50`, `:22-25`, `:29-32`).

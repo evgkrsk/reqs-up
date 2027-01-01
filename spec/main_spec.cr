@@ -3,9 +3,10 @@ require "./spec_helper"
 describe "main.cr CLI" do
   describe "опция --version" do
     it "выводит версию и завершается с кодом 0" do
+      expected_version = YAML.parse(File.read("shard.yml"))["version"].as_s
       output = `crystal run src/main.cr -- --version 2>&1`
       $?.success?.should be_true
-      output.should_not be_empty
+      output.strip.should eq(expected_version)
     end
   end
 
@@ -135,6 +136,15 @@ describe "main.cr CLI" do
       output.should contain("mutually exclusive")
       output.should_not contain("Usage:")
     end
+
+    it "сообщает о конфликте до обработки --version" do
+      expected_version = YAML.parse(File.read("shard.yml"))["version"].as_s
+      output = `crystal run src/main.cr -- -m -p -v 2>&1`
+      $?.success?.should be_false
+      $?.exit_code.should eq(1)
+      output.should contain("mutually exclusive")
+      output.should_not contain(expected_version)
+    end
   end
 
   describe "повторный флаг --minor" do
@@ -196,10 +206,11 @@ describe "main.cr CLI" do
     end
 
     it "не мешает обработке --version" do
+      expected_version = YAML.parse(File.read("shard.yml"))["version"].as_s
       output = `crystal run src/main.cr -- -p -p -v 2>&1`
       $?.success?.should be_true
       $?.exit_code.should eq(0)
-      output.should contain("0.2.0")
+      output.should contain(expected_version)
     end
   end
 end

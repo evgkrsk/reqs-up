@@ -8,7 +8,7 @@ The baseline spec `openspec/specs/cli-options/spec.md` records a known deviation
 
 - Treat repeated occurrences of the same version-mode flag as one flag: `-m -m`, `--minor --minor`, `-m --minor`, `-p -p`, `--patch --patch`, `-p --patch` exit 0 instead of failing.
 - Keep conflicting combinations fatal: `-m -p`, `-p -m`, `-m -p -m`, `-m -m -p` log `--minor and --patch are mutually exclusive` and exit 1.
-- Resolve the conflict in the option handler as today, so `-m -p --help` exits 1, while `-m -m --help` prints help and exits 0 and `-p -p -v` prints `0.2.0` and exits 0.
+- Resolve the conflict in the option handler as today, so `-m -p --help` and `-m -p -v` exit 1, while `-m -m --help` prints help and exits 0 and `-p -p -v` prints the current version from `shard.yml` and exits 0.
 - Add offline CLI specs in `spec/main_spec.cr` that cover these combinations against `spec/fixtures/requirements_empty.yml`.
 - Remove the known-deviation paragraph from `openspec/specs/cli-options/spec.md:7`.
 - In the delta spec, replace the requirement `Option error exit codes` with `Option error exit codes and version-mode flag conflicts` (via `## REMOVED Requirements` + `## ADDED Requirements`) so the new repeated-flag scenarios replace the old failing scenario.

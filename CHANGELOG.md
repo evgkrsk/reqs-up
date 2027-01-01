@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.1] - 2027-01-01
+### Fixes
+- Fix: repeated --minor/--patch flags are accepted instead of failing (#50)
+
 ## [0.2.0] - 2026-03-29
 ### Features
 - feat: add --minor and --patch flags for version updates (#43)
